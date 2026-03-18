@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Plate. — Your Meal Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #111;
+  --bg3: #1a1a1a;
+  --bg4: #222;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #f0ede8;
+  --text2: #8a8278;
+  --text3: #4a4845;
+  --accent: #c8f04a;
+  --accent2: #a8cc38;
+  --accent-dim: rgba(200,240,74,0.1);
+  --red: #ff6b6b;
+  --orange: #ffaa44;
+  --purple: #aa88ff;
+  --pink: #ff88aa;
+  --serif: 'DM Serif Display', Georgia, serif;
+  --sans: 'DM Sans', system-ui, sans-serif;
+  --r: 14px;
+  --rs: 10px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:300;font-size:15px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.screen.active{display:flex}
+
+/* SPLASH */
+#s-splash{align-items:center;justify-content:center}
+.splash-logo{font-family:var(--serif);font-size:52px;color:var(--accent);letter-spacing:-1px;margin-bottom:12px;animation:fadeUp 0.6s ease forwards}
+.splash-tag{font-size:16px;color:var(--text2);margin-bottom:48px;line-height:1.6;text-align:center;animation:fadeUp 0.7s 0.1s ease both}
+.splash-btn{background:var(--accent);color:#0a0a0a;border:none;border-radius:100px;font-family:var(--sans);font-size:15px;font-weight:500;padding:16px 44px;cursor:pointer;transition:all 0.15s;animation:fadeUp 0.7s 0.2s ease both}
+.splash-btn:hover{background:var(--accent2)}
+.splash-btn:active{transform:scale(0.97)}
+.splash-note{margin-top:16px;font-size:12px;color:var(--text3);animation:fadeUp 0.7s 0.3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ONBOARDING */
+#s-onboard{padding:env(safe-area-inset-top,20px) 0 env(safe-area-inset-bottom,20px)}
+.ob-inner{width:100%;max-width:480px;margin:0 auto;padding:40px 24px;display:flex;flex-direction:column;min-height:100vh}
+.ob-logo{font-family:var(--serif);font-size:24px;color:var(--accent);margin-bottom:40px}
+.ob-progress{height:3px;background:var(--bg4);border-radius:2px;margin-bottom:40px;overflow:hidden}
+.ob-bar{height:100%;background:var(--accent);border-radius:2px;transition:width 0.3s ease}
+.ob-step{display:none;flex-direction:column;flex:1}
+.ob-step.active{display:flex}
+.ob-num{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.ob-h{font-family:var(--serif);font-size:34px;line-height:1.05;margin-bottom:8px}
+.ob-h em{font-style:italic;color:var(--accent)}
+.ob-sub{font-size:14px;color:var(--text2);margin-bottom:28px;line-height:1.6}
+.ob-watermark{position:fixed;bottom:-30px;right:-10px;font-family:var(--serif);font-size:220px;font-weight:900;color:transparent;-webkit-text-stroke:1px rgba(200,240,74,0.05);pointer-events:none;user-select:none;line-height:1;z-index:0}
+
+/* FIELDS */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.flabel{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3)}
+.finput{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font-family:var(--sans);font-size:15px;font-weight:300;padding:13px 15px;outline:none;transition:border-color 0.2s;appearance:none}
+.finput:focus{border-color:var(--accent)}
+.finput::placeholder{color:var(--text3)}
+textarea.finput{min-height:80px;resize:vertical;line-height:1.5}
+
+/* GOAL GRID */
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.goal-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:14px;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:10px;position:relative}
+.goal-card:hover{border-color:var(--border2)}
+.goal-card.sel{background:var(--accent-dim);border-color:var(--accent)}
+.goal-icon{font-size:18px;flex-shrink:0}
+.goal-label{font-size:13px;color:var(--text2);flex:1;line-height:1.3}
+.goal-card.sel .goal-label{color:var(--accent)}
+.goal-check{position:absolute;top:8px;right:10px;font-size:10px;color:var(--accent);font-weight:700}
+
+/* TAGS */
+.tag-cloud{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.tag{padding:8px 14px;border:1px solid var(--border2);border-radius:100px;font-size:13px;color:var(--text2);cursor:pointer;transition:all 0.15s;background:var(--bg3);user-select:none}
+.tag.sel{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+
+/* PRESETS */
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.preset{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:14px;cursor:pointer;transition:all 0.15s}
+.preset:hover{border-color:var(--border2)}
+.preset.sel{background:var(--accent-dim);border-color:var(--accent)}
+.preset-label{font-size:15px;font-weight:500;color:var(--text);margin-bottom:2px}
+.preset.sel .preset-label{color:var(--accent)}
+.preset-desc{font-size:12px;color:var(--text3)}
+.window-display{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:14px 16px;margin-bottom:14px}
+.window-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.window-times{display:flex;align-items:center;gap:12px}
+.window-time{font-size:13px;color:var(--accent);font-weight:500;white-space:nowrap;flex-shrink:0}
+.window-track{flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.window-fill{width:60%;height:100%;background:linear-gradient(to right,var(--accent),var(--accent2));border-radius:3px}
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meals-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.meals-btn{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:12px 8px;cursor:pointer;transition:all 0.15s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.meals-btn.sel{background:var(--accent-dim);border-color:var(--accent)}
+.meals-num{font-family:var(--serif);font-size:24px;color:var(--text);line-height:1}
+.meals-btn.sel .meals-num{color:var(--accent)}
+.meals-lbl{font-size:10px;color:var(--text3);letter-spacing:0.5px}
+
+/* RESTAURANT INPUT */
+.r-input-wrap{display:flex;gap:8px;margin-bottom:12px}
+.r-input{flex:1}
+.r-add{background:var(--accent);color:#0a0a0a;border:none;border-radius:var(--rs);font-family:var(--sans);font-size:13px;font-weight:500;padding:0 18px;cursor:pointer;transition:background 0.15s;white-space:nowrap}
+.r-add:hover{background:var(--accent2)}
+.r-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.r-tag{display:flex;align-items:center;gap:6px;background:var(--accent-dim);border:1px solid var(--accent);border-radius:100px;padding:6px 12px 6px 14px;font-size:13px;color:var(--accent)}
+.r-tag button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:16px;line-height:1;padding:0;opacity:0.7}
+.r-tag button:hover{opacity:1}
+.r-sugg-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.r-suggs{display:flex;flex-wrap:wrap;gap:8px}
+.r-sugg{padding:7px 14px;border:1px dashed var(--border2);border-radius:100px;font-size:13px;color:var(--text3);cursor:pointer;transition:all 0.15s}
+.r-sugg:hover{border-color:var(--accent);color:var(--accent);border-style:solid}
+
+/* OB NAV */
+.ob-nav{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:28px}
+.ob-back{background:none;border:none;color:var(--text3);font-family:var(--sans);font-size:14px;cursor:pointer;padding:0;transition:color 0.15s}
+.ob-back:hover{color:var(--text)}
+.ob-next{background:var(--accent);color:#0a0a0a;border:none;border-radius:100px;font-family:var(--sans);font-size:14px;font-weight:500;padding:14px 32px;cursor:pointer;transition:all 0.15s}
+.ob-next:hover{background:var(--accent2)}
+.ob-next:active{transform:scale(0.97)}
+.ob-next:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+
+/* APP */
+#s-app{flex-direction:column}
+.app-shell{display:flex;flex-direction:column;height:100%;background:var(--bg)}
+.app-header{background:var(--bg);border-bottom:1px solid var(--border);padding:calc(env(safe-area-inset-top,14px) + 14px) 20px 0;flex-shrink:0}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.app-logo{font-family:var(--serif);font-size:22px;color:var(--accent);letter-spacing:-0.3px}
+.hdr-btns{display:flex;gap:6px}
+.icon-btn{width:36px;height:36px;background:var(--bg3);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;color:var(--text2);transition:all 0.15s;line-height:1;padding-bottom:1px}
+.icon-btn:hover{border-color:var(--border2);color:var(--text)}
+.icon-btn:active{transform:scale(0.9)}
+
+/* WEEK STRIP */
+.week-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:14px;-webkit-overflow-scrolling:touch}
+.week-strip::-webkit-scrollbar{display:none}
+.day-pill{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 11px;border-radius:12px;border:1px solid var(--border);background:var(--bg2);cursor:pointer;transition:all 0.15s;flex-shrink:0;min-width:50px}
+.day-pill:hover{border-color:var(--border2)}
+.day-pill.active{background:var(--accent);border-color:var(--accent)}
+.dp-name{font-size:9px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--text3)}
+.day-pill.active .dp-name{color:rgba(0,0,0,0.55)}
+.dp-num{font-family:var(--serif);font-size:19px;color:var(--text);line-height:1}
+.day-pill.active .dp-num{color:#0a0a0a}
+.dp-dot{width:4px;height:4px;border-radius:50%;background:var(--accent);opacity:0;transition:opacity 0.15s}
+.day-pill.has-meals .dp-dot{opacity:1}
+.day-pill.active .dp-dot{background:#0a0a0a;opacity:1}
+
+/* FASTING BAR */
+.fasting-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rs);font-size:13px;color:var(--text2);margin-bottom:14px}
+.fasting-bar strong{color:var(--accent);font-weight:500}
+
+/* PANELS */
+.panel{display:none;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.panel.active{display:flex;flex-direction:column}
+.panel-content{padding:20px 20px calc(env(safe-area-inset-bottom,16px) + 80px)}
+
+/* TODAY */
+.day-heading{font-family:var(--serif);font-size:24px;margin-bottom:2px}
+.day-sub{font-size:13px;color:var(--text3);margin-bottom:20px}
+
+/* MACRO CARD */
+.macro-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:24px}
+.macro-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+.macro-rows{display:flex;flex-direction:column;gap:8px}
+.macro-row{display:flex;align-items:center;gap:10px}
+.macro-name{font-size:11px;color:var(--text3);width:52px;flex-shrink:0}
+.macro-track{flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.macro-fill{height:100%;border-radius:2px;transition:width 0.5s ease}
+.macro-fill.cal{background:var(--orange)}
+.macro-fill.pro{background:var(--accent)}
+.macro-val{font-size:11px;color:var(--text2);min-width:70px;text-align:right}
+
+/* MEAL SECTION */
+.meal-section{margin-bottom:28px}
+.meal-sec-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.meal-sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.meal-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px;position:relative;overflow:hidden;transition:border-color 0.15s}
+.meal-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+.meal-card.breakfast::before{background:var(--orange)}
+.meal-card.lunch::before{background:var(--accent)}
+.meal-card.dinner::before{background:var(--purple)}
+.meal-card.snack::before{background:var(--pink)}
+.meal-card:hover{border-color:var(--border2)}
+.meal-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
+.meal-name{font-size:15px;font-weight:500;color:var(--text);flex:1;padding-right:8px;line-height:1.3}
+.meal-badge{font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:100px;font-weight:500;flex-shrink:0}
+.badge-home{background:var(--accent-dim);color:var(--accent)}
+.badge-out{background:rgba(170,136,255,0.12);color:var(--purple)}
+.meal-desc{font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5}
+.meal-meta{display:flex;align-items:center;gap:12px}
+.meal-stat{font-size:12px;color:var(--text3)}
+.swap-btn{margin-left:auto;font-size:11px;color:var(--text3);background:var(--bg3);border:1px solid var(--border);border-radius:100px;padding:4px 10px;cursor:pointer;transition:all 0.15s;font-family:var(--sans)}
+.swap-btn:hover{border-color:var(--accent);color:var(--accent)}
+.add-meal-btn{width:100%;padding:12px;background:transparent;border:1px dashed var(--border2);border-radius:var(--r);color:var(--text3);font-family:var(--sans);font-size:13px;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.add-meal-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* GROCERY */
+.page-title-area{margin-bottom:20px}
+.page-title{font-family:var(--serif);font-size:26px;margin-bottom:4px}
+.page-sub-txt{font-size:13px;color:var(--text2)}
+.clear-btn{font-size:12px;color:var(--accent);background:none;border:none;font-family:var(--sans);cursor:pointer;margin-top:6px;padding:0}
+.grocery-section{margin-bottom:24px}
+.grocery-cat{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.grocery-cat::after{content:'';flex:1;height:1px;background:var(--border)}
+.grocery-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:opacity 0.15s}
+.grocery-item.checked{opacity:0.35}
+.g-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all 0.15s}
+.g-check.done{background:var(--accent);border-color:var(--accent);color:#0a0a0a;font-weight:700}
+.g-name{font-size:14px}
+.grocery-item.checked .g-name{text-decoration:line-through}
+.add-item-row{display:flex;gap:8px;align-items:center;margin-top:12px}
+
+/* PROFILE */
+.profile-section{margin-bottom:28px}
+.profile-sec-head{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.profile-sec-head::after{content:'';flex:1;height:1px;background:var(--border)}
+.profile-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);gap:12px}
+.pr-label{font-size:13px;color:var(--text2);flex-shrink:0}
+.pr-val{font-size:13px;color:var(--text);text-align:right;flex:1}
+.pr-edit{font-size:12px;color:var(--accent);background:none;border:none;font-family:var(--sans);cursor:pointer;flex-shrink:0}
+.profile-tags{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.ptag-g{padding:3px 10px;background:var(--accent-dim);color:var(--accent);border-radius:100px;font-size:11px}
+.ptag-r{padding:3px 10px;background:rgba(255,107,107,0.1);color:var(--red);border-radius:100px;font-size:11px}
+.signout-btn{color:var(--red);background:none;border:none;font-family:var(--sans);font-size:13px;cursor:pointer;padding:0;margin-top:8px}
+.reset-section{margin-top:32px;padding-top:20px;border-top:1px solid var(--border)}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,10,0.94);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;justify-content:space-around;z-index:100}
+.nav-tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 24px;cursor:pointer;border:none;background:none;font-family:var(--sans)}
+.nav-icon{font-size:20px;transition:transform 0.15s}
+.nav-label{font-size:10px;letter-spacing:0.5px;color:var(--text3);transition:color 0.15s}
+.nav-tab.active .nav-label{color:var(--accent)}
+.nav-tab:active .nav-icon{transform:scale(0.88)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(8px);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-sheet{background:var(--bg2);border:1px solid var(--border2);border-radius:20px 20px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom,20px) + 20px);width:100%;max-width:480px;max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;animation:slideUp 0.2s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:32px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 4px}
+.modal-title{font-family:var(--serif);font-size:22px}
+.modal-sub{font-size:13px;color:var(--text2);margin-top:-4px}
+
+/* LOADING */
+.page-loading{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.page-loading p{font-size:13px;color:var(--text3)}
+
+/* BUTTONS */
+.btn-primary{background:var(--accent);color:#0a0a0a;border:none;border-radius:100px;font-family:var(--sans);font-size:14px;font-weight:500;padding:14px 28px;cursor:pointer;transition:all 0.15s}
+.btn-primary:hover{background:var(--accent2)}
+.btn-primary:active{transform:scale(0.97)}
+.btn-ghost{background:transparent;color:var(--text2);border:none;font-family:var(--sans);font-size:14px;cursor:pointer;padding:8px 0;transition:color 0.15s}
+.btn-ghost:hover{color:var(--text)}
+
+@media(max-width:400px){.goal-grid{grid-template-columns:1fr}.ob-h{font-size:28px}}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="screen active" id="s-splash">
+  <div style="text-align:center;padding:40px 24px">
+    <div class="splash-logo">Plate.</div>
+    <p class="splash-tag">Your personalized meal planner.<br>Built around your life, not a template.</p>
+    <button class="splash-btn" onclick="checkFirstRun()">Get Started</button>
+    <p class="splash-note">Takes about 2 minutes to set up.</p>
+  </div>
+</div>
+
+<!-- ONBOARDING -->
+<div class="screen" id="s-onboard">
+  <div class="ob-watermark" id="ob-watermark">01</div>
+  <div class="ob-inner">
+    <div class="ob-logo">Plate.</div>
+    <div class="ob-progress"><div class="ob-bar" id="ob-bar" style="width:20%"></div></div>
+
+    <!-- Step 1 -->
+    <div class="ob-step active" id="ob-1">
+      <div class="ob-num">Step 1 of 5</div>
+      <h1 class="ob-h">Let's build<br><em>your plan.</em></h1>
+      <p class="ob-sub">Quick setup so your meals actually fit your life.</p>
+      <div class="field"><label class="flabel">First Name</label><input class="finput" id="ob-name" type="text" placeholder="What do people call you?" autocomplete="given-name"></div>
+      <div class="field"><label class="flabel">Your City</label><input class="finput" id="ob-city" type="text" placeholder="e.g. Los Angeles, CA"></div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="ob-step" id="ob-2">
+      <div class="ob-num">Step 2 of 5</div>
+      <h1 class="ob-h">What are you<br><em>eating toward?</em></h1>
+      <p class="ob-sub">Select all that apply.</p>
+      <div class="goal-grid" id="goal-grid">
+        <div class="goal-card" data-val="Weight Loss" onclick="toggleGoal(this)"><span class="goal-icon">🔥</span><span class="goal-label">Weight Loss</span><span class="goal-check" style="display:none">✓</span></div>
+        <div class="goal-card" data-val="Muscle Gain" onclick="toggleGoal(this)"><span class="goal-icon">💪</span><span class="goal-label">Muscle Gain</span><span class="goal-check" style="display:none">✓</span></div>
+        <div class="goal-card" data-val="Maintain Weight" onclick="toggleGoal(this)"><span class="goal-icon">⚖️</span><span class="goal-label">Maintain Weight</span><span class="goal-check" style="display:none">✓</span></div>
+        <div class="goal-card" data-val="Gut Health" onclick="toggleGoal(this)"><span class="goal-icon">🌿</span><span class="goal-label">Gut Health</span><span class="goal-check" style="display:none">✓</span></div>
+        <div class="goal-card" data-val="More Energy" onclick="toggleGoal(this)"><span class="goal-icon">⚡</span><span class="goal-label">More Energy</span><span class="goal-check" style="display:none">✓</span></div>
+        <div class="goal-card" data-val="Anti-Inflammatory" onclick="toggleGoal(this)"><span class="goal-icon">🫧</span><span class="goal-label">Anti-Inflammatory</span><span class="goal-check" style="display:none">✓</span></div>
+        <div class="goal-card" data-val="Hormone Health" onclick="toggleGoal(this)"><span class="goal-icon">🌙</span><span class="goal-label">Hormone Health</span><span class="goal-check" style="display:none">✓</span></div>
+        <div class="goal-card" data-val="Clean Eating" onclick="toggleGoal(this)"><span class="goal-icon">🥗</span><span class="goal-label">Clean Eating</span><span class="goal-check" style="display:none">✓</span></div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="ob-step" id="ob-3">
+      <div class="ob-num">Step 3 of 5</div>
+      <h1 class="ob-h">Allergies or<br><em>restrictions?</em></h1>
+      <p class="ob-sub">We'll filter these out automatically.</p>
+      <div class="tag-cloud" id="allergy-cloud">
+        <div class="tag" data-val="Gluten" onclick="toggleTag(this,'allergy')">Gluten</div>
+        <div class="tag" data-val="Dairy" onclick="toggleTag(this,'allergy')">Dairy</div>
+        <div class="tag" data-val="Tree Nuts" onclick="toggleTag(this,'allergy')">Tree Nuts</div>
+        <div class="tag" data-val="Peanuts" onclick="toggleTag(this,'allergy')">Peanuts</div>
+        <div class="tag" data-val="Shellfish" onclick="toggleTag(this,'allergy')">Shellfish</div>
+        <div class="tag" data-val="Eggs" onclick="toggleTag(this,'allergy')">Eggs</div>
+        <div class="tag" data-val="Soy" onclick="toggleTag(this,'allergy')">Soy</div>
+        <div class="tag" data-val="Pork" onclick="toggleTag(this,'allergy')">Pork</div>
+        <div class="tag" data-val="Red Meat" onclick="toggleTag(this,'allergy')">Red Meat</div>
+        <div class="tag" data-val="Vegan" onclick="toggleTag(this,'allergy')">Vegan</div>
+        <div class="tag" data-val="Vegetarian" onclick="toggleTag(this,'allergy')">Vegetarian</div>
+        <div class="tag" data-val="None" onclick="toggleTag(this,'allergy')">No Restrictions</div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="ob-step" id="ob-4">
+      <div class="ob-num">Step 4 of 5</div>
+      <h1 class="ob-h">When do<br><em>you eat?</em></h1>
+      <p class="ob-sub">We'll time your meals around your window.</p>
+      <div class="presets">
+        <div class="preset" onclick="applyPreset('12:00 PM','8:00 PM',this)"><div class="preset-label">16:8</div><div class="preset-desc">Noon – 8pm</div></div>
+        <div class="preset" onclick="applyPreset('2:00 PM','8:00 PM',this)"><div class="preset-label">18:6</div><div class="preset-desc">2pm – 8pm</div></div>
+        <div class="preset" onclick="applyPreset('7:00 AM','7:00 PM',this)"><div class="preset-label">Early Bird</div><div class="preset-desc">7am – 7pm</div></div>
+        <div class="preset sel" onclick="applyPreset('8:00 AM','9:00 PM',this)"><div class="preset-label">Standard</div><div class="preset-desc">8am – 9pm</div></div>
+      </div>
+      <div class="window-display">
+        <div class="window-label">Your eating window</div>
+        <div class="window-times">
+          <span class="window-time" id="win-start">8:00 AM</span>
+          <div class="window-track"><div class="window-fill"></div></div>
+          <span class="window-time" id="win-end">9:00 PM</span>
+        </div>
+      </div>
+      <div class="time-row">
+        <div class="field"><label class="flabel">Custom Start</label><input class="finput" id="ob-fast-start" type="text" placeholder="e.g. 10:00 AM" value="8:00 AM" oninput="updateWindow()"></div>
+        <div class="field"><label class="flabel">Custom End</label><input class="finput" id="ob-fast-end" type="text" placeholder="e.g. 8:00 PM" value="9:00 PM" oninput="updateWindow()"></div>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label class="flabel">Meals Per Day</label>
+        <div class="meals-row">
+          <div class="meals-btn" onclick="selectMeals('2',this)"><span class="meals-num">2</span><span class="meals-lbl">meals</span></div>
+          <div class="meals-btn sel" onclick="selectMeals('3',this)"><span class="meals-num">3</span><span class="meals-lbl">meals</span></div>
+          <div class="meals-btn" onclick="selectMeals('4',this)"><span class="meals-num">4</span><span class="meals-lbl">+ snack</span></div>
+          <div class="meals-btn" onclick="selectMeals('5',this)"><span class="meals-num">5</span><span class="meals-lbl">small</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="ob-step" id="ob-5">
+      <div class="ob-num">Step 5 of 5</div>
+      <h1 class="ob-h">Where do you<br><em>eat out?</em></h1>
+      <p class="ob-sub">Add your spots — we'll pull real options from them.</p>
+      <div class="r-input-wrap">
+        <input class="finput r-input" id="r-input" type="text" placeholder="Type a restaurant, hit Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();addRestaurant()}">
+        <button class="r-add" onclick="addRestaurant()">Add</button>
+      </div>
+      <div class="r-tags" id="r-tags"></div>
+      <div class="r-sugg-label">Quick add</div>
+      <div class="r-suggs" id="r-suggs"></div>
+      <div class="field" style="margin-top:20px">
+        <label class="flabel">Anything else we should know?</label>
+        <textarea class="finput" id="ob-notes" placeholder="e.g. I meal prep Sundays, I eat light at lunch, I avoid fried food on weekdays..."></textarea>
+      </div>
+    </div>
+
+    <div class="ob-nav">
+      <button class="ob-back" id="ob-back-btn" style="visibility:hidden" onclick="obPrev()">← Back</button>
+      <button class="ob-next" id="ob-next-btn" onclick="obNext()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="screen" id="s-app">
+  <div class="app-shell">
+    <div class="app-header">
+      <div class="header-top">
+        <div class="app-logo">Plate.</div>
+        <div class="hdr-btns">
+          <div class="icon-btn" onclick="openAddMeal()">＋</div>
+          <div class="icon-btn" onclick="switchPanel('profile')">⚙</div>
+        </div>
+      </div>
+      <div class="week-strip" id="week-strip"></div>
+      <div class="fasting-bar" id="fasting-bar" style="display:none">
+        <span>⏱</span>
+        <span>Eating window: <strong id="fasting-display"></strong></span>
+      </div>
+    </div>
+
+    <!-- TODAY PANEL -->
+    <div class="panel active" id="panel-today">
+      <div class="panel-content" id="today-content"></div>
+    </div>
+
+    <!-- GROCERY PANEL -->
+    <div class="panel" id="panel-grocery">
+      <div class="panel-content">
+        <div class="page-title-area">
+          <div class="page-title">Grocery List</div>
+          <p class="page-sub-txt">Your week's ingredients, organized by aisle.</p>
+          <button class="clear-btn" id="clear-grocery-btn" onclick="clearCheckedGrocery()" style="display:none"></button>
+        </div>
+        <div id="grocery-content"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE PANEL -->
+    <div class="panel" id="panel-profile">
+      <div class="panel-content">
+        <div class="page-title-area">
+          <div class="page-title">Your Profile</div>
+          <p class="page-sub-txt">Tap any field to update your preferences.</p>
+        </div>
+        <div id="profile-content"></div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-tab active" id="tab-today" onclick="switchPanel('today')">
+        <span class="nav-icon">📅</span><span class="nav-label">Today</span>
+      </button>
+      <button class="nav-tab" id="tab-grocery" onclick="switchPanel('grocery')">
+        <span class="nav-icon">🛒</span><span class="nav-label">Grocery</span>
+      </button>
+      <button class="nav-tab" id="tab-profile" onclick="switchPanel('profile')">
+        <span class="nav-icon">👤</span><span class="nav-label">Profile</span>
+      </button>
+    </nav>
+  </div>
+</div>
+
+<!-- ADD MEAL MODAL -->
+<div class="modal-overlay" id="modal-add" onclick="closeModal('modal-add')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add a Meal</div>
+    <p class="modal-sub">Adding to <span id="add-day-label">today</span></p>
+    <div class="field"><label class="flabel">Meal Name</label><input class="finput" id="add-name" type="text" placeholder="e.g. Grilled salmon bowl"></div>
+    <div class="field"><label class="flabel">Meal Type</label>
+      <select class="finput" id="add-type">
+        <option value="breakfast">Breakfast</option><option value="lunch" selected>Lunch</option>
+        <option value="dinner">Dinner</option><option value="snack">Snack</option>
+      </select>
+    </div>
+    <div class="field"><label class="flabel">Source</label>
+      <select class="finput" id="add-source">
+        <option value="homemade">Homemade</option><option value="restaurant">Restaurant</option>
+      </select>
+    </div>
+    <div class="field"><label class="flabel">Notes (optional)</label><input class="finput" id="add-notes" type="text" placeholder="e.g. extra protein, no sauce"></div>
+    <div class="time-row">
+      <div class="field"><label class="flabel">Calories</label><input class="finput" id="add-cal" type="number" placeholder="450"></div>
+      <div class="field"><label class="flabel">Protein (g)</label><input class="finput" id="add-protein" type="number" placeholder="35"></div>
+    </div>
+    <button class="btn-primary" style="width:100%;margin-top:4px" onclick="saveAddedMeal()">Add to Plan</button>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-overlay" id="modal-edit" onclick="closeModal('modal-edit')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="edit-title">Edit</div>
+    <div id="edit-body"></div>
+    <button class="btn-primary" style="width:100%;margin-top:12px" onclick="saveProfileEdit()">Save</button>
+  </div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+const DAYFULL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+const SUGGESTIONS=['Erewhon','Sweetgreen','Cava','Chipotle','Whole Foods','Pressed Juicery','Sugarfish','In-N-Out','Nobu','Cheesecake Factory','SunLife Organics','Gracias Madre']
+
+const RESTAURANT_MENUS={
+  'Erewhon':{
+    breakfast:[{name:'Açaí Bowl',desc:'House açaí blend, granola, seasonal fruit, bee pollen',cal:480,protein:14}],
+    lunch:[{name:'Salmon Plate',desc:'Wild salmon, roasted veggies, brown rice, miso dressing',cal:560,protein:42}],
+    dinner:[{name:'Buddha Bowl',desc:'Quinoa, roasted chickpeas, avocado, tahini, seasonal greens',cal:520,protein:22}],
+    snack:[{name:'Adaptogenic Tonic',desc:'House adaptogenic tonic, collagen, coconut water',cal:120,protein:8}]
+  },
+  'Sweetgreen':{
+    breakfast:[],
+    lunch:[
+      {name:'Harvest Bowl',desc:'Roasted chicken, wild rice, kale, sweet potato, apple, goat cheese, balsamic',cal:595,protein:38},
+      {name:'Guacamole Greens',desc:'Arugula, romaine, black beans, corn, tomato, tortilla chips, lime jalapeño vinaigrette',cal:500,protein:16}
+    ],
+    dinner:[{name:'Shroomami Bowl',desc:'Warm portobello mix, wild rice, shredded kale, cucumbers, miso sesame dressing',cal:480,protein:14}],
+    snack:[]
+  },
+  'Cava':{
+    breakfast:[],
+    lunch:[
+      {name:'Cava Bowl',desc:'Greens base, falafel, roasted veggies, hummus, tzatziki, harissa, pita chips',cal:610,protein:24},
+      {name:'Grilled Chicken Pita',desc:'Grilled chicken, tzatziki, cucumber, tomato, pickled onions in warm pita',cal:540,protein:38}
+    ],
+    dinner:[{name:'Grain Bowl',desc:'Farro base, lemon chicken, roasted veggies, feta, lemon herb tahini',cal:580,protein:40}],
+    snack:[]
+  },
+  'Chipotle':{
+    breakfast:[],
+    lunch:[
+      {name:'Burrito Bowl',desc:'Brown rice, black beans, fajita veggies, grilled chicken, tomato salsa, guac',cal:665,protein:50},
+      {name:'Salad Bowl',desc:'Romaine, grilled chicken, black beans, corn salsa, cheese, vinaigrette',cal:490,protein:44}
+    ],
+    dinner:[{name:'Steak Bowl',desc:'Brown rice, pinto beans, steak, roasted chili-corn salsa, sour cream',cal:720,protein:52}],
+    snack:[]
+  },
+  'Whole Foods':{
+    breakfast:[{name:'Hot Bar Breakfast',desc:'Scrambled eggs, turkey sausage, roasted sweet potato',cal:420,protein:30}],
+    lunch:[{name:'Hot Bar Plate',desc:'Rotating daily grains, proteins, roasted veggies',cal:550,protein:28}],
+    dinner:[{name:'Rotisserie Plate',desc:'Half rotisserie chicken, steamed broccoli, brown rice',cal:580,protein:52}],
+    snack:[{name:'Grab & Go Pack',desc:'Hard boiled eggs, cheese, fresh fruit cup',cal:200,protein:12}]
+  },
+  'Pressed Juicery':{
+    breakfast:[{name:'Green Juice',desc:'Celery, cucumber, spinach, kale, lemon, ginger',cal:110,protein:4}],
+    lunch:[],dinner:[],
+    snack:[{name:'Almond Mylk',desc:'Raw almonds, vanilla, dates, sea salt',cal:160,protein:6}]
+  },
+  'SunLife Organics':{
+    breakfast:[{name:'SunLife Bowl',desc:'Organic acai, coconut milk, granola, mango, banana, honey',cal:420,protein:10}],
+    lunch:[{name:'Warrior Smoothie',desc:'Maca, almond butter, banana, plant protein, almond milk',cal:380,protein:22}],
+    dinner:[],
+    snack:[{name:'Date Shake',desc:'Medjool dates, almond milk, cinnamon, vanilla',cal:280,protein:6}]
+  },
+  'Gracias Madre':{
+    breakfast:[],
+    lunch:[{name:'Jackfruit Tacos',desc:'Braised jackfruit, cabbage, crema, salsa verde, corn tortillas',cal:480,protein:12}],
+    dinner:[{name:'Enchiladas Verdes',desc:'Cashew cheese enchiladas, salsa verde, Mexican rice, beans',cal:620,protein:18}],
+    snack:[]
+  }
+}
+
+const BASE_MEALS={
+  weightLoss:{
+    breakfast:[
+      {name:'Greek Yogurt Parfait',desc:'Plain Greek yogurt, mixed berries, chia seeds, honey',cal:320,protein:24},
+      {name:'Veggie Egg White Scramble',desc:'Egg whites, spinach, bell pepper, mushrooms, feta',cal:280,protein:28},
+      {name:'Avocado Toast + Eggs',desc:'Whole grain toast, smashed avocado, 2 poached eggs',cal:380,protein:22}
+    ],
+    lunch:[
+      {name:'Grilled Chicken Salad',desc:'Romaine, grilled chicken, cucumber, cherry tomatoes, lemon vinaigrette',cal:420,protein:40},
+      {name:'Turkey Lettuce Wraps',desc:'Ground turkey, water chestnuts, hoisin, butter lettuce cups',cal:360,protein:35}
+    ],
+    dinner:[
+      {name:'Baked Salmon + Asparagus',desc:'Wild salmon, roasted asparagus, lemon butter, brown rice',cal:520,protein:45},
+      {name:'Zucchini Noodles + Turkey Bolognese',desc:'Spiralized zucchini, lean turkey meat sauce, parmesan',cal:430,protein:38},
+      {name:'Shrimp Stir Fry',desc:'Wild shrimp, broccoli, snap peas, ginger soy sauce, cauliflower rice',cal:390,protein:36}
+    ],
+    snack:[
+      {name:'Apple + Almond Butter',desc:'1 medium apple, 2 tbsp almond butter',cal:200,protein:6},
+      {name:'Protein Shake',desc:'Whey protein, unsweetened almond milk, ice',cal:180,protein:25}
+    ]
+  },
+  general:{
+    breakfast:[
+      {name:'Smoothie Bowl',desc:'Frozen açaí, banana, almond milk, granola, fresh fruit',cal:420,protein:12},
+      {name:'Sourdough Toast + Eggs',desc:'Sourdough, 2 sunny side up eggs, everything bagel seasoning',cal:380,protein:20},
+      {name:'Overnight Oats',desc:'Rolled oats, chia seeds, almond milk, maple syrup, berries',cal:360,protein:12},
+      {name:'Breakfast Burrito',desc:'Scrambled eggs, turkey sausage, avocado, salsa, whole wheat wrap',cal:480,protein:32}
+    ],
+    lunch:[
+      {name:'Mediterranean Wrap',desc:'Whole wheat wrap, hummus, falafel, cucumber, tomato, tzatziki',cal:480,protein:18},
+      {name:'Noodle Salad',desc:'Soba noodles, edamame, shredded carrots, sesame ginger dressing',cal:440,protein:16},
+      {name:'Soup + Sandwich',desc:'Tomato bisque, turkey and provolone on multigrain',cal:520,protein:30}
+    ],
+    dinner:[
+      {name:'Pasta Primavera',desc:'Whole wheat pasta, seasonal veggies, olive oil, garlic, parmesan',cal:520,protein:18},
+      {name:'Street Tacos',desc:'Grilled chicken or beef, cabbage slaw, lime crema, corn tortillas',cal:560,protein:32},
+      {name:'Lemon Herb Chicken',desc:'Pan-seared chicken breast, roasted potatoes, Caesar salad',cal:600,protein:44},
+      {name:'Salmon Rice Bowl',desc:'Teriyaki salmon, jasmine rice, cucumber, edamame, sesame',cal:580,protein:42}
+    ],
+    snack:[
+      {name:'Mixed Nuts + Dark Chocolate',desc:'Almonds, walnuts, 2 squares 70%+ dark chocolate',cal:220,protein:6},
+      {name:'Hummus + Veggies',desc:'3 tbsp hummus, carrots, bell pepper strips, cucumber',cal:160,protein:6}
+    ]
+  }
+}
+
+const GROCERY_ITEMS={
+  'Produce':['Spinach (5 oz)','Cherry tomatoes (pint)','Bell peppers (3)','Broccoli (1 head)','Asparagus (1 bunch)','Zucchini (2)','Avocado (4)','Banana (bunch)','Mixed berries (16 oz)','Lemon (4)','Cucumber (2)','Romaine hearts','Sweet potato (3)'],
+  'Protein':['Chicken breast (2 lbs)','Salmon fillet (1 lb)','Ground turkey (1 lb)','Eggs (dozen)','Shrimp (1 lb, frozen)'],
+  'Dairy & Alt':['Plain Greek yogurt (32 oz)','Feta cheese (4 oz)','Almond milk (half gallon)','Parmesan (wedge)'],
+  'Pantry':['Olive oil','Brown rice (2 lb)','Quinoa (1 lb)','Chia seeds','Almond butter','Soy sauce (low sodium)','Tahini','Honey'],
+  'Bread & Grains':['Whole grain bread','Whole wheat tortillas','Rolled oats (32 oz)','Sourdough loaf']
+}
+
+// ── STATE ─────────────────────────────────────────
+let profile={}, mealPlan={}, checkedGrocery={}, customGrocery=[]
+let currentDay=todayKey(), currentPanel='today', obStep=1
+let selectedGoals=[], selectedAllergies=[], selectedRestaurants=[], mealsPerDay='3'
+let editField=null
+
+// ── UTILS ─────────────────────────────────────────
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function save(){localStorage.setItem('plate_profile',JSON.stringify(profile));localStorage.setItem('plate_plan',JSON.stringify(mealPlan));localStorage.setItem('plate_grocery',JSON.stringify({checked:checkedGrocery,custom:customGrocery}))}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function openModal(id){document.getElementById(id).classList.add('open')}
+
+// ── FIRST RUN ─────────────────────────────────────
+function checkFirstRun(){
+  const p=localStorage.getItem('plate_profile')
+  if(p){
+    profile=JSON.parse(p)
+    const pl=localStorage.getItem('plate_plan');if(pl)mealPlan=JSON.parse(pl)
+    const gr=localStorage.getItem('plate_grocery');if(gr){const g=JSON.parse(gr);checkedGrocery=g.checked||{};customGrocery=g.custom||[]}
+    showScreen('s-app');initApp()
+  } else {
+    showScreen('s-onboard')
+    buildSuggestions()
+  }
+}
+
+// ── ONBOARDING ─────────────────────────────────────
+function buildSuggestions(){
+  const el=document.getElementById('r-suggs')
+  el.innerHTML=SUGGESTIONS.map(s=>`<div class="r-sugg" onclick="quickAddRestaurant('${s}')">+ ${s}</div>`).join('')
+}
+
+function obNext(){
+  if(obStep===1){
+    const name=document.getElementById('ob-name').value.trim()
+    if(!name)return
+    profile.name=name
+    profile.city=document.getElementById('ob-city').value.trim()||'Your City'
+  } else if(obStep===4){
+    profile.fast_start=document.getElementById('ob-fast-start').value.trim()||'8:00 AM'
+    profile.fast_end=document.getElementById('ob-fast-end').value.trim()||'9:00 PM'
+    profile.meals_per_day=parseInt(mealsPerDay)||3
+  } else if(obStep===5){
+    profile.goals=selectedGoals
+    profile.allergies=selectedAllergies
+    profile.restaurants=selectedRestaurants
+    profile.notes=document.getElementById('ob-notes').value.trim()
+    profile.created_at=Date.now()
+    finishOnboarding();return
+  }
+  obStep++;goToStep(obStep)
+}
+
+function obPrev(){if(obStep>1){obStep--;goToStep(obStep)}}
+
+function goToStep(n){
+  document.querySelectorAll('.ob-step').forEach((s,i)=>s.classList.toggle('active',i+1===n))
+  document.getElementById('ob-bar').style.width=(n/5*100)+'%'
+  document.getElementById('ob-watermark').textContent=String(n).padStart(2,'0')
+  document.getElementById('ob-back-btn').style.visibility=n>1?'visible':'hidden'
+  document.getElementById('ob-next-btn').textContent=n===5?'Build My Plan →':'Continue →'
+}
+
+function toggleGoal(el){
+  el.classList.toggle('sel')
+  const v=el.dataset.val
+  const check=el.querySelector('.goal-check')
+  if(el.classList.contains('sel')){selectedGoals.push(v);check.style.display='block'}
+  else{selectedGoals=selectedGoals.filter(x=>x!==v);check.style.display='none'}
+}
+
+function toggleTag(el,type){
+  el.classList.toggle('sel')
+  const v=el.dataset.val
+  if(type==='allergy'){
+    if(el.classList.contains('sel'))selectedAllergies.push(v)
+    else selectedAllergies=selectedAllergies.filter(x=>x!==v)
+  }
+}
+
+function applyPreset(start,end,el){
+  document.querySelectorAll('.preset').forEach(p=>p.classList.remove('sel'))
+  el.classList.add('sel')
+  document.getElementById('ob-fast-start').value=start
+  document.getElementById('ob-fast-end').value=end
+  document.getElementById('win-start').textContent=start
+  document.getElementById('win-end').textContent=end
+}
+
+function updateWindow(){
+  document.getElementById('win-start').textContent=document.getElementById('ob-fast-start').value
+  document.getElementById('win-end').textContent=document.getElementById('ob-fast-end').value
+}
+
+function selectMeals(n,el){
+  document.querySelectorAll('.meals-btn').forEach(b=>b.classList.remove('sel'))
+  el.classList.add('sel');mealsPerDay=n
+}
+
+function addRestaurant(){
+  const inp=document.getElementById('r-input')
+  const v=inp.value.trim()
+  if(!v||selectedRestaurants.includes(v))return
+  selectedRestaurants.push(v)
+  inp.value=''
+  renderRestaurantTags()
+  buildSuggestions()
+}
+
+function quickAddRestaurant(name){
+  if(selectedRestaurants.includes(name))return
+  selectedRestaurants.push(name)
+  renderRestaurantTags()
+  buildSuggestions()
+}
+
+function removeRestaurant(name){
+  selectedRestaurants=selectedRestaurants.filter(r=>r!==name)
+  renderRestaurantTags()
+  buildSuggestions()
+}
+
+function renderRestaurantTags(){
+  document.getElementById('r-tags').innerHTML=selectedRestaurants.map(r=>`<div class="r-tag"><span>${r}</span><button onclick="removeRestaurant('${r}')">×</button></div>`).join('')
+  document.getElementById('r-suggs').innerHTML=SUGGESTIONS.filter(s=>!selectedRestaurants.includes(s)).map(s=>`<div class="r-sugg" onclick="quickAddRestaurant('${s}')">+ ${s}</div>`).join('')
+}
+
+function finishOnboarding(){
+  generateWeekPlan()
+  save()
+  showScreen('s-app')
+  initApp()
+}
+
+// ── MEAL GENERATION ─────────────────────────────────
+function generateWeekPlan(){
+  const goals=profile.goals||[]
+  const restaurants=Array.isArray(profile.restaurants)?profile.restaurants:[]
+  const pool=goals.includes('Weight Loss')?BASE_MEALS.weightLoss:BASE_MEALS.general
+  const mpd=profile.meals_per_day||3
+  const hasSnack=mpd>=4
+  const today=new Date()
+  for(let i=-1;i<=6;i++){
+    const d=new Date(today);d.setDate(today.getDate()+i)
+    const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+    if(mealPlan[key])continue
+    const getMeal=(type)=>{
+      const useR=restaurants.length>0&&Math.random()>0.45
+      if(useR){
+        const shuffled=[...restaurants].sort(()=>Math.random()-0.5)
+        for(const r of shuffled){
+          const menu=RESTAURANT_MENUS[r]
+          if(menu&&menu[type]&&menu[type].length>0){
+            const m=menu[type][Math.floor(Math.random()*menu[type].length)]
+            return{...m,type:'restaurant',restaurant:r,id:Date.now()+Math.random()}
+          }
+        }
+      }
+      const arr=pool[type]
+      const m=arr[Math.floor(Math.random()*arr.length)]
+      return{...m,type:'homemade',restaurant:'',id:Date.now()+Math.random()}
+    }
+    mealPlan[key]={
+      breakfast:mpd>=3?[getMeal('breakfast')]:[],
+      lunch:[getMeal('lunch')],
+      dinner:[getMeal('dinner')],
+      snack:hasSnack?[getMeal('snack')]:[]
+    }
+  }
+}
+
+// ── APP INIT ─────────────────────────────────────────
+function initApp(){
+  currentDay=todayKey()
+  buildWeekStrip()
+  updateFastingBar()
+  renderToday()
+  renderGrocery()
+  renderProfile()
+}
+
+function buildWeekStrip(){
+  const strip=document.getElementById('week-strip')
+  strip.innerHTML=''
+  const today=new Date()
+  for(let i=-1;i<=6;i++){
+    const d=new Date(today);d.setDate(today.getDate()+i)
+    const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+    const isToday=key===todayKey()
+    const pill=document.createElement('div')
+    pill.className=`day-pill${key===currentDay?' active':''}${mealPlan[key]?' has-meals':''}`
+    pill.dataset.key=key
+    pill.innerHTML=`<div class="dp-name">${isToday?'Today':DAYS[d.getDay()]}</div><div class="dp-num">${d.getDate()}</div><div class="dp-dot"></div>`
+    pill.onclick=()=>selectDay(key)
+    strip.appendChild(pill)
+  }
+  setTimeout(()=>{const a=strip.querySelector('.day-pill.active');if(a)a.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})},100)
+}
+
+function selectDay(key){
+  currentDay=key
+  document.querySelectorAll('.day-pill').forEach(p=>p.classList.toggle('active',p.dataset.key===key))
+  renderToday()
+  switchPanel('today')
+}
+
+function updateFastingBar(){
+  const bar=document.getElementById('fasting-bar')
+  if(profile.fast_start&&profile.fast_end){
+    bar.style.display='flex'
+    document.getElementById('fasting-display').textContent=`${profile.fast_start} – ${profile.fast_end}`
+  }
+}
+
+// ── TODAY RENDER ─────────────────────────────────────
+function renderToday(){
+  const container=document.getElementById('today-content')
+  const day=mealPlan[currentDay]||{breakfast:[],lunch:[],dinner:[],snack:[]}
+  const d=new Date(currentDay+'T12:00:00')
+  const isToday=currentDay===todayKey()
+  const dayLabel=isToday?`Today, ${MONTHS[d.getMonth()]} ${d.getDate()}`:`${DAYFULL[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`
+  const allMeals=[...(day.breakfast||[]),...(day.lunch||[]),...(day.dinner||[]),...(day.snack||[])]
+  const totalCal=allMeals.reduce((s,m)=>s+(m.cal||0),0)
+  const totalPro=allMeals.reduce((s,m)=>s+(m.protein||0),0)
+
+  const sections=[
+    {key:'breakfast',label:'Breakfast'},
+    {key:'lunch',label:'Lunch'},
+    {key:'dinner',label:'Dinner'},
+    {key:'snack',label:'Snack'}
+  ]
+
+  const sectHTML=sections.map(sec=>{
+    const meals=day[sec.key]||[]
+    const cards=meals.map(meal=>`
+      <div class="meal-card ${sec.key}">
+        <div class="meal-top">
+          <div class="meal-name">${meal.restaurant?`<span style="color:var(--text3);font-size:12px">${meal.restaurant}</span><br>`:''}${meal.name}</div>
+          <span class="meal-badge ${meal.type==='restaurant'?'badge-out':'badge-home'}">${meal.type==='restaurant'?'🍴 Out':'🏠 Home'}</span>
+        </div>
+        ${meal.desc?`<p class="meal-desc">${meal.desc}</p>`:''}
+        <div class="meal-meta">
+          ${meal.cal?`<span class="meal-stat">🔥 ${meal.cal} cal</span>`:''}
+          ${meal.protein?`<span class="meal-stat">💪 ${meal.protein}g</span>`:''}
+          <button class="swap-btn" onclick="swapMeal('${sec.key}','${meal.id}')">Swap</button>
+        </div>
+      </div>`).join('')
+    return `<div class="meal-section">
+      <div class="meal-sec-label">${sec.label}</div>
+      ${cards}
+      <button class="add-meal-btn" onclick="openAddMealFor('${sec.key}')">＋ Add ${sec.label}</button>
+    </div>`
+  }).join('')
+
+  container.innerHTML=`
+    <div class="day-heading">${dayLabel}</div>
+    <p class="day-sub">${isToday?"Here's your plan for today.":'Planned meals for this day.'}</p>
+    <div class="macro-card">
+      <div class="macro-title">Daily Summary</div>
+      <div class="macro-rows">
+        <div class="macro-row"><span class="macro-name">Calories</span><div class="macro-track"><div class="macro-fill cal" style="width:${Math.min(100,totalCal/2000*100)}%"></div></div><span class="macro-val">${totalCal} / 2000</span></div>
+        <div class="macro-row"><span class="macro-name">Protein</span><div class="macro-track"><div class="macro-fill pro" style="width:${Math.min(100,totalPro/150*100)}%"></div></div><span class="macro-val">${totalPro}g / 150g</span></div>
+      </div>
+    </div>
+    ${sectHTML}`
+}
+
+function swapMeal(type,mealId){
+  const goals=profile.goals||[]
+  const pool=goals.includes('Weight Loss')?BASE_MEALS.weightLoss:BASE_MEALS.general
+  const restaurants=Array.isArray(profile.restaurants)?profile.restaurants:[]
+  const useR=restaurants.length>0&&Math.random()>0.45
+  let newMeal
+  if(useR){
+    const shuffled=[...restaurants].sort(()=>Math.random()-0.5)
+    for(const r of shuffled){
+      const menu=RESTAURANT_MENUS[r]
+      if(menu&&menu[type]&&menu[type].length>0){
+        const m=menu[type][Math.floor(Math.random()*menu[type].length)]
+        newMeal={...m,type:'restaurant',restaurant:r,id:Date.now()+Math.random()};break
+      }
+    }
+  }
+  if(!newMeal){
+    const arr=pool[type];const m=arr[Math.floor(Math.random()*arr.length)]
+    newMeal={...m,type:'homemade',restaurant:'',id:Date.now()+Math.random()}
+  }
+  const day=mealPlan[currentDay]||{}
+  day[type]=(day[type]||[]).map(m=>String(m.id)===String(mealId)?newMeal:m)
+  mealPlan[currentDay]=day
+  save();renderToday()
+}
+
+// ── ADD MEAL ─────────────────────────────────────────
+let addMealTarget='lunch'
+function openAddMeal(){openAddMealFor(null)}
+function openAddMealFor(type){
+  addMealTarget=type
+  const d=new Date(currentDay+'T12:00:00')
+  const isToday=currentDay===todayKey()
+  document.getElementById('add-day-label').textContent=isToday?'today':DAYFULL[d.getDay()]
+  if(type)document.getElementById('add-type').value=type
+  document.getElementById('add-name').value=''
+  document.getElementById('add-notes').value=''
+  document.getElementById('add-cal').value=''
+  document.getElementById('add-protein').value=''
+  openModal('modal-add')
+}
+
+function saveAddedMeal(){
+  const name=document.getElementById('add-name').value.trim()
+  if(!name)return
+  const type=document.getElementById('add-type').value
+  const meal={
+    name,
+    desc:document.getElementById('add-notes').value.trim(),
+    type:document.getElementById('add-source').value,
+    cal:parseInt(document.getElementById('add-cal').value)||0,
+    protein:parseInt(document.getElementById('add-protein').value)||0,
+    restaurant:'',
+    id:Date.now()+Math.random()
+  }
+  if(!mealPlan[currentDay])mealPlan[currentDay]={breakfast:[],lunch:[],dinner:[],snack:[]}
+  mealPlan[currentDay][type]=[...(mealPlan[currentDay][type]||[]),meal]
+  save();closeModal('modal-add');renderToday();buildWeekStrip()
+}
+
+// ── GROCERY ─────────────────────────────────────────
+let groceryAdding=false
+function renderGrocery(){
+  const container=document.getElementById('grocery-content')
+  const checkedCount=Object.values(checkedGrocery).filter(Boolean).length+customGrocery.filter(i=>i.checked).length
+  const clearBtn=document.getElementById('clear-grocery-btn')
+  if(checkedCount>0){clearBtn.style.display='block';clearBtn.textContent=`Clear ${checkedCount} checked`}
+  else clearBtn.style.display='none'
+
+  let html=Object.entries(GROCERY_ITEMS).map(([cat,items])=>`
+    <div class="grocery-section">
+      <div class="grocery-cat">${cat}</div>
+      ${items.map((item,i)=>{
+        const key=`${cat}:${i}`;const checked=!!checkedGrocery[key]
+        return`<div class="grocery-item${checked?' checked':''}" onclick="toggleGrocery('${key}',this)">
+          <div class="g-check${checked?' done':''}">${checked?'✓':''}</div>
+          <span class="g-name">${item}</span>
+        </div>`
+      }).join('')}
+    </div>`).join('')
+
+  if(customGrocery.length>0){
+    html+=`<div class="grocery-section"><div class="grocery-cat">My Items</div>
+      ${customGrocery.map(item=>`<div class="grocery-item${item.checked?' checked':''}" onclick="toggleCustomGrocery(${item.id},this)">
+        <div class="g-check${item.checked?' done':''}">${item.checked?'✓':''}</div>
+        <span class="g-name">${item.name}</span>
+      </div>`).join('')}
+    </div>`
+  }
+
+  if(groceryAdding){
+    html+=`<div class="add-item-row">
+      <input class="finput" id="new-grocery-input" placeholder="Add item..." onkeydown="if(event.key==='Enter')addGroceryItem()">
+      <button class="btn-primary" style="padding:12px 20px" onclick="addGroceryItem()">Add</button>
+      <button class="btn-ghost" onclick="groceryAdding=false;renderGrocery()">Cancel</button>
+    </div>`
+  } else {
+    html+=`<button class="add-meal-btn" style="margin-top:16px" onclick="groceryAdding=true;renderGrocery()">＋ Add item</button>`
+  }
+
+  container.innerHTML=html
+  if(groceryAdding)setTimeout(()=>document.getElementById('new-grocery-input')?.focus(),50)
+}
+
+function toggleGrocery(key,el){
+  checkedGrocery[key]=!checkedGrocery[key]
+  save();renderGrocery()
+}
+
+function toggleCustomGrocery(id,el){
+  customGrocery=customGrocery.map(i=>i.id===id?{...i,checked:!i.checked}:i)
+  save();renderGrocery()
+}
+
+function addGroceryItem(){
+  const inp=document.getElementById('new-grocery-input')
+  if(!inp||!inp.value.trim())return
+  customGrocery.push({id:Date.now(),name:inp.value.trim(),checked:false})
+  groceryAdding=false;save();renderGrocery()
+}
+
+function clearCheckedGrocery(){
+  const newChecked={}
+  Object.keys(checkedGrocery).forEach(k=>{if(!checkedGrocery[k])newChecked[k]=false})
+  checkedGrocery=newChecked
+  customGrocery=customGrocery.filter(i=>!i.checked)
+  save();renderGrocery()
+}
+
+// ── PROFILE ─────────────────────────────────────────
+function renderProfile(){
+  const el=document.getElementById('profile-content')
+  const goals=(profile.goals||[]).map(g=>`<span class="ptag-g">${g}</span>`).join('')||'<span style="color:var(--text3);font-size:13px">Not set</span>'
+  const allergies=(profile.allergies||[]).map(a=>`<span class="ptag-r">${a}</span>`).join('')||'<span style="color:var(--text3);font-size:13px">None</span>'
+  const restaurants=(profile.restaurants||[]).map(r=>`<span class="ptag-g">${r}</span>`).join('')||'<span style="color:var(--text3);font-size:13px">None added</span>'
+
+  el.innerHTML=`
+    <div class="profile-section">
+      <div class="profile-sec-head">Personal</div>
+      <div class="profile-row"><span class="pr-label">Name</span><span class="pr-val">${profile.name||'—'}</span><button class="pr-edit" onclick="editProfileField('name')">Edit</button></div>
+      <div class="profile-row"><span class="pr-label">City</span><span class="pr-val">${profile.city||'—'}</span><button class="pr-edit" onclick="editProfileField('city')">Edit</button></div>
+    </div>
+    <div class="profile-section">
+      <div class="profile-sec-head">Health Goals</div>
+      <div class="profile-row"><div class="profile-tags">${goals}</div><button class="pr-edit" onclick="editProfileField('goals')">Edit</button></div>
+    </div>
+    <div class="profile-section">
+      <div class="profile-sec-head">Allergies & Restrictions</div>
+      <div class="profile-row"><div class="profile-tags">${allergies}</div><button class="pr-edit" onclick="editProfileField('allergies')">Edit</button></div>
+    </div>
+    <div class="profile-section">
+      <div class="profile-sec-head">Eating Window</div>
+      <div class="profile-row"><span class="pr-label">First Meal</span><span class="pr-val">${profile.fast_start||'—'}</span><button class="pr-edit" onclick="editProfileField('fast_start')">Edit</button></div>
+      <div class="profile-row"><span class="pr-label">Last Meal</span><span class="pr-val">${profile.fast_end||'—'}</span><button class="pr-edit" onclick="editProfileField('fast_end')">Edit</button></div>
+      <div class="profile-row"><span class="pr-label">Meals/Day</span><span class="pr-val">${profile.meals_per_day||3}</span><button class="pr-edit" onclick="editProfileField('meals_per_day')">Edit</button></div>
+    </div>
+    <div class="profile-section">
+      <div class="profile-sec-head">Restaurants</div>
+      <div class="profile-row"><div class="profile-tags">${restaurants}</div><button class="pr-edit" onclick="editProfileField('restaurants')">Edit</button></div>
+    </div>
+    <div class="profile-section">
+      <div class="profile-sec-head">Notes</div>
+      <div class="profile-row"><span class="pr-val" style="text-align:left;color:var(--text2)">${profile.notes||'None'}</span><button class="pr-edit" onclick="editProfileField('notes')">Edit</button></div>
+    </div>
+    <div class="reset-section">
+      <button class="signout-btn" onclick="resetApp()">Reset & Start Over</button>
+    </div>`
+}
+
+function editProfileField(field){
+  editField=field
+  const labels={name:'Your Name',city:'Your City',fast_start:'First Meal Time',fast_end:'Last Meal Time',meals_per_day:'Meals Per Day',restaurants:'Favorite Restaurants',notes:'Notes',goals:'Health Goals',allergies:'Allergies'}
+  document.getElementById('edit-title').textContent=labels[field]||field
+
+  const GOALS_LIST=['Weight Loss','Muscle Gain','Maintain Weight','Gut Health','More Energy','Anti-Inflammatory','Hormone Health','Heart Health','Clean Eating']
+  const ALLERGY_LIST=['Gluten','Dairy','Tree Nuts','Peanuts','Shellfish','Eggs','Soy','Pork','Red Meat','Vegan','Vegetarian','None']
+
+  let body=''
+  if(field==='goals'){
+    const cur=profile.goals||[]
+    body=`<div class="tag-cloud">${GOALS_LIST.map(g=>`<div class="tag${cur.includes(g)?' sel':''}" data-val="${g}" onclick="this.classList.toggle('sel')">${g}</div>`).join('')}</div>`
+  } else if(field==='allergies'){
+    const cur=profile.allergies||[]
+    body=`<div class="tag-cloud">${ALLERGY_LIST.map(a=>`<div class="tag${cur.includes(a)?' sel':''}" data-val="${a}" onclick="this.classList.toggle('sel')">${a}</div>`).join('')}</div>`
+  } else if(field==='restaurants'){
+    const cur=profile.restaurants||[]
+    body=`<div class="r-input-wrap"><input class="finput r-input" id="edit-r-input" type="text" placeholder="Add restaurant..." onkeydown="if(event.key==='Enter'){event.preventDefault();editAddR()}"><button class="r-add" onclick="editAddR()">Add</button></div>
+    <div class="r-tags" id="edit-r-tags">${cur.map(r=>`<div class="r-tag"><span>${r}</span><button onclick="editRemoveR('${r}')">×</button></div>`).join('')}</div>
+    <div class="r-sugg-label">Quick add</div>
+    <div class="r-suggs">${SUGGESTIONS.filter(s=>!cur.includes(s)).map(s=>`<div class="r-sugg" onclick="editQuickAddR('${s}')">+ ${s}</div>`).join('')}</div>`
+  } else if(field==='meals_per_day'){
+    const cur=String(profile.meals_per_day||3)
+    body=`<div class="meals-row">${[{n:'2',l:'meals'},{n:'3',l:'meals'},{n:'4',l:'+ snack'},{n:'5',l:'small'}].map(m=>`<div class="meals-btn${cur===m.n?' sel':''}" onclick="document.querySelectorAll('.meals-btn').forEach(b=>b.classList.remove('sel'));this.classList.add('sel')"><span class="meals-num">${m.n}</span><span class="meals-lbl">${m.l}</span></div>`).join('')}</div>`
+  } else if(field==='notes'){
+    body=`<textarea class="finput" id="edit-field-input" style="min-height:100px">${profile[field]||''}</textarea>`
+  } else {
+    body=`<input class="finput" type="text" id="edit-field-input" value="${profile[field]||''}">`
+  }
+
+  document.getElementById('edit-body').innerHTML=body
+  openModal('modal-edit')
+  setTimeout(()=>document.getElementById('edit-field-input')?.focus(),200)
+}
+
+let editRestaurants=null
+function editAddR(){
+  if(!editRestaurants)editRestaurants=[...(profile.restaurants||[])]
+  const inp=document.getElementById('edit-r-input')
+  const v=inp.value.trim()
+  if(!v||editRestaurants.includes(v))return
+  editRestaurants.push(v);inp.value=''
+  document.getElementById('edit-r-tags').innerHTML=editRestaurants.map(r=>`<div class="r-tag"><span>${r}</span><button onclick="editRemoveR('${r}')">×</button></div>`).join('')
+}
+function editRemoveR(r){
+  if(!editRestaurants)editRestaurants=[...(profile.restaurants||[])]
+  editRestaurants=editRestaurants.filter(x=>x!==r)
+  document.getElementById('edit-r-tags').innerHTML=editRestaurants.map(r=>`<div class="r-tag"><span>${r}</span><button onclick="editRemoveR('${r}')">×</button></div>`).join('')
+}
+function editQuickAddR(name){
+  if(!editRestaurants)editRestaurants=[...(profile.restaurants||[])]
+  if(!editRestaurants.includes(name)){editRestaurants.push(name)}
+  document.getElementById('edit-r-tags').innerHTML=editRestaurants.map(r=>`<div class="r-tag"><span>${r}</span><button onclick="editRemoveR('${r}')">×</button></div>`).join('')
+}
+
+function saveProfileEdit(){
+  if(editField==='goals'){
+    profile.goals=Array.from(document.querySelectorAll('#edit-body .tag.sel')).map(t=>t.dataset.val)
+  } else if(editField==='allergies'){
+    profile.allergies=Array.from(document.querySelectorAll('#edit-body .tag.sel')).map(t=>t.dataset.val)
+  } else if(editField==='restaurants'){
+    if(editRestaurants!==null)profile.restaurants=editRestaurants
+    editRestaurants=null
+  } else if(editField==='meals_per_day'){
+    const sel=document.querySelector('#edit-body .meals-btn.sel')
+    if(sel)profile.meals_per_day=parseInt(sel.querySelector('.meals-num').textContent)
+  } else {
+    const inp=document.getElementById('edit-field-input')
+    if(inp)profile[editField]=inp.value
+  }
+  save()
+  if(editField==='goals'){mealPlan={};generateWeekPlan();save();buildWeekStrip();renderToday()}
+  updateFastingBar()
+  renderProfile()
+  closeModal('modal-edit')
+}
+
+function resetApp(){
+  if(confirm('This will erase your profile and meal plan. Are you sure?')){
+    localStorage.clear()
+    profile={};mealPlan={};checkedGrocery={};customGrocery=[]
+    selectedGoals=[];selectedAllergies=[];selectedRestaurants=[]
+    obStep=1;goToStep(1)
+    showScreen('s-splash')
+  }
+}
+
+// ── PANEL SWITCHING ─────────────────────────────────
+function switchPanel(name){
+  currentPanel=name
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'))
+  document.getElementById(`panel-${name}`).classList.add('active')
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'))
+  document.getElementById(`tab-${name}`)?.classList.add('active')
+  if(name==='grocery')renderGrocery()
+  if(name==='profile')renderProfile()
+}
+</script>
+</body>
+</html>
